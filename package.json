@@ -1,0 +1,37 @@
+{
+  "name": "collabboard",
+  "version": "2.0.0",
+  "description": "Application collaborative temps réel avec CRDT et SQLite",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "nodemon server/index.js",
+    "test": "echo \"No tests configured\" && exit 0",
+    "clean": "rm -f collabboard.db"
+  },
+  "keywords": [
+    "socket.io",
+    "collaboration",
+    "real-time",
+    "crdt",
+    "sqlite",
+    "websockets"
+  ],
+  "author": "CollabNow",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "socket.io": "^4.6.1",
+    "sqlite3": "^5.1.6"
+  },
+  "optionalDependencies": {
+    "@socket.io/redis-adapter": "^8.2.1",
+    "redis": "^4.6.5"
+  },
+  "devDependencies": {
+    "nodemon": "^2.0.22"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}
