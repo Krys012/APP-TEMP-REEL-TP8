@@ -134,7 +134,7 @@ function addNotification(data) {
 // ========== SOCKET.IO LISTENERS ==========
 function setupSocketListeners(pseudo, room, token) {
   socket.on('connect', () => {
-    console.log('✅ Connecté au serveur');
+    console.log('Connecté au serveur');
     statusIndicator.className = 'status-indicator status-connected';
     reconnectAttempts = 0;
 
@@ -150,7 +150,7 @@ function setupSocketListeners(pseudo, room, token) {
   });
 
   socket.on('init', (data) => {
-    console.log('📦 État initial reçu', data);
+    console.log('État initial reçu', data);
 
     loginScreen.style.display = 'none';
     appScreen.style.display = 'flex';
@@ -184,7 +184,7 @@ function setupSocketListeners(pseudo, room, token) {
   });
 
   socket.on('notification', (data) => {
-    console.log('🔔 Notification:', data);
+    console.log('Notification:', data);
     addNotification(data);
     updateUsersList(data.users);
   });
@@ -232,7 +232,7 @@ function setupSocketListeners(pseudo, room, token) {
   });
 
   socket.on('disconnect', (reason) => {
-    console.log('❌ Déconnecté du serveur:', reason);
+    console.log('Déconnecté du serveur:', reason);
     statusIndicator.className = 'status-indicator status-disconnected';
 
     if (pingInterval) {
@@ -248,7 +248,7 @@ function setupSocketListeners(pseudo, room, token) {
   });
 
   socket.on('reconnect', (attemptNumber) => {
-    console.log('✅ Reconnecté après', attemptNumber, 'tentatives');
+    console.log('Reconnecté après', attemptNumber, 'tentatives');
     statusIndicator.className = 'status-indicator status-connected';
 
     socket.emit('join', { pseudo, room, token });
@@ -264,7 +264,7 @@ function setupSocketListeners(pseudo, room, token) {
 
   socket.on('reconnect_attempt', (attemptNumber) => {
     reconnectAttempts = attemptNumber;
-    console.log(`🔄 Tentative de reconnexion ${attemptNumber}/${maxReconnectAttempts}`);
+    console.log(`Tentative de reconnexion ${attemptNumber}/${maxReconnectAttempts}`);
 
     addNotification({
       type: 'error',
@@ -274,7 +274,7 @@ function setupSocketListeners(pseudo, room, token) {
   });
 
   socket.on('reconnect_failed', () => {
-    console.log('❌ Reconnexion échouée après', maxReconnectAttempts, 'tentatives');
+    console.log('Reconnexion échouée après', maxReconnectAttempts, 'tentatives');
 
     addNotification({
       type: 'error',

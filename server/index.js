@@ -33,9 +33,9 @@ const SECURITY_RULES = {
 // ========== SQLITE DATABASE ==========
 const db = new sqlite3.Database('./collabboard.db', (err) => {
   if (err) {
-    console.error('❌ Erreur SQLite:', err);
+    console.error('Erreur SQLite:', err);
   } else {
-    console.log('✅ SQLite connecté');
+    console.log('SQLite connecté');
     initDatabase();
   }
 });
@@ -94,7 +94,7 @@ function initDatabase() {
       )
   `);
 
-  console.log('✅ Tables SQLite initialisées');
+  console.log('Tables SQLite initialisées');
 }
 
 // ========== DONNÉES EN MÉMOIRE ==========
@@ -156,7 +156,7 @@ class LWWElementSet {
   }
 
   logSync(operation, id, timestamp, site) {
-    console.log(`🔄 CRDT ${operation}: ${id} at ${timestamp} by ${site}`);
+    console.log(`CRDT ${operation}: ${id} at ${timestamp} by ${site}`);
   }
 
   merge(other) {
@@ -177,18 +177,18 @@ setInterval(() => {
   eventsPerMinute = eventsCounter;
   eventsCounter = 0;
   const avgLatency = latencyCount > 0 ? (totalLatency / latencyCount).toFixed(2) : 0;
-  console.log(`📊 Events/min: ${eventsPerMinute} | Avg Latency: ${avgLatency}ms`);
+  console.log(`Events/min: ${eventsPerMinute} | Avg Latency: ${avgLatency}ms`);
   totalLatency = 0;
   latencyCount = 0;
 }, 60000);
 
 setInterval(() => {
   console.log('\n========== STATUS SERVEUR ==========');
-  console.log(`👥 Connexions actives: ${users.size}`);
-  console.log(`🚪 Rooms actives: ${rooms.size}`);
-  console.log(`📈 Events/min: ${eventsPerMinute}`);
+  console.log(`Connexions actives: ${users.size}`);
+  console.log(`Rooms actives: ${rooms.size}`);
+  console.log(`Events/min: ${eventsPerMinute}`);
   rooms.forEach((roomData, roomName) => {
-    console.log(`  📁 Room "${roomName}": ${roomData.users.size} users, ${roomData.crdtSet.getAll().length} items`);
+    console.log(`  Room "${roomName}": ${roomData.users.size} users, ${roomData.crdtSet.getAll().length} items`);
   });
   console.log('====================================\n');
 }, 30000);
@@ -247,12 +247,12 @@ function initRoom(roomName) {
       [roomName],
       (err, rows) => {
         if (err) {
-          console.error('❌ Erreur chargement items:', err);
+          console.error('Erreur chargement items:', err);
         } else {
           rows.forEach(row => {
             crdtSet.add(row.id, row.lww_timestamp, row.lww_site);
           });
-          console.log(`📦 Room "${roomName}": ${rows.length} items chargés depuis SQLite`);
+          console.log(`Room "${roomName}": ${rows.length} items chargés depuis SQLite`);
         }
       }
     );
@@ -261,7 +261,7 @@ function initRoom(roomName) {
       users: new Set(),
       crdtSet: crdtSet
     });
-    console.log(`🆕 Room créée: ${roomName}`);
+    console.log(`Room créée: ${roomName}`);
   }
   return rooms.get(roomName);
 }
@@ -276,7 +276,7 @@ function getOrCreateUserSession(pseudo, room, tokenHash, callback) {
     [pseudo, room, tokenHash],
     (err, row) => {
       if (err) {
-        console.error('❌ Erreur récupération session:', err);
+        console.error('Erreur récupération session:', err);
         return callback(null);
       }
 
@@ -296,7 +296,7 @@ function getOrCreateUserSession(pseudo, room, tokenHash, callback) {
           [pseudo, room, tokenHash, sessionToken, Date.now(), Date.now()],
           (err) => {
             if (err) {
-              console.error('❌ Erreur création session:', err);
+              console.error('Erreur création session:', err);
               return callback(null);
             }
             callback(sessionToken);
@@ -315,7 +315,7 @@ function removeUserFromRoom(socketId) {
       room.users.delete(user.pseudo);
       if (room.users.size === 0) {
         rooms.delete(user.room);
-        console.log(`🗑️ Room supprimée: ${user.room}`);
+        console.log(`Room supprimée: ${user.room}`);
       }
     }
 
@@ -365,7 +365,7 @@ app.get('/', (req, res) => {
 
 // ========== SOCKET.IO ==========
 io.on('connection', (socket) => {
-  console.log(`🔌 Nouvelle connexion: ${socket.id}`);
+  console.log(`Nouvelle connexion: ${socket.id}`);
   const connectTime = Date.now();
 
   socket.on('join', ({ pseudo, room, token }) => {
@@ -373,13 +373,13 @@ io.on('connection', (socket) => {
 
     // Validation du token (Sécurité: Authentification)
     if (!validateToken(token)) {
-      socket.emit('error', { message: '❌ Token invalide' });
+      socket.emit('error', { message: 'Token invalide' });
       socket.disconnect();
       return;
     }
 
     if (!pseudo || !room) {
-      socket.emit('error', { message: '❌ Pseudo et room requis' });
+      socket.emit('error', { message: 'Pseudo et room requis' });
       return;
     }
 
@@ -388,7 +388,7 @@ io.on('connection', (socket) => {
     // Obtenir ou créer session persistante
     getOrCreateUserSession(pseudo, room, tokenHash, (sessionToken) => {
       if (!sessionToken) {
-        socket.emit('error', { message: '❌ Erreur création session' });
+        socket.emit('error', { message: 'Erreur création session' });
         return;
       }
 
@@ -414,7 +414,7 @@ io.on('connection', (socket) => {
       roomData.users.add(pseudo);
       socket.join(room);
 
-      console.log(`✅ ${pseudo} a rejoint la room "${room}" (session: ${sessionToken.substr(0, 8)}...)`);
+      console.log(`${pseudo} a rejoint la room "${room}" (session: ${sessionToken.substr(0, 8)}...)`);
 
       // Charger items depuis SQLite
       db.all(
@@ -422,7 +422,7 @@ io.on('connection', (socket) => {
         [room],
         (err, rows) => {
           if (err) {
-            console.error('❌ Erreur chargement items:', err);
+            console.error('Erreur chargement items:', err);
             socket.emit('error', { message: 'Erreur chargement données' });
             return;
           }
@@ -463,13 +463,13 @@ io.on('connection', (socket) => {
     const user = users.get(socket.id);
 
     if (!user || !user.authenticated) {
-      socket.emit('error', { message: '❌ Non authentifié' });
+      socket.emit('error', { message: 'Non authentifié' });
       return;
     }
 
     // Règle 3: Rate limiting
     if (!checkRateLimit(socket.id)) {
-      socket.emit('error', { message: '⚠️ Trop de requêtes. Ralentissez!' });
+      socket.emit('error', { message: 'Trop de requêtes. Ralentissez!' });
       return;
     }
 
@@ -477,7 +477,7 @@ io.on('connection', (socket) => {
     const sanitized = sanitizeContent(content);
 
     if (!sanitized || sanitized.length === 0) {
-      socket.emit('error', { message: '❌ Contenu invalide' });
+      socket.emit('error', { message: 'Contenu invalide' });
       return;
     }
 
@@ -490,13 +490,13 @@ io.on('connection', (socket) => {
       [user.room, user.pseudo],
       (err, row) => {
         if (err) {
-          console.error('❌ Erreur vérification limite:', err);
+          console.error('Erreur vérification limite:', err);
           return;
         }
 
         if (row.count >= SECURITY_RULES.MAX_ITEMS_PER_USER) {
           socket.emit('error', {
-            message: `⚠️ Limite atteinte: ${SECURITY_RULES.MAX_ITEMS_PER_USER} items max par utilisateur`
+            message: `Limite atteinte: ${SECURITY_RULES.MAX_ITEMS_PER_USER} items max par utilisateur`
           });
           return;
         }
@@ -515,7 +515,7 @@ io.on('connection', (socket) => {
           [id, user.room, sanitized, user.pseudo, Date.now(), lwwTimestamp, lwwSite],
           (err) => {
             if (err) {
-              console.error('❌ Erreur insertion item:', err);
+              console.error('Erreur insertion item:', err);
               return;
             }
 
@@ -553,12 +553,12 @@ io.on('connection', (socket) => {
     const user = users.get(socket.id);
 
     if (!user || !user.authenticated) {
-      socket.emit('error', { message: '❌ Non authentifié' });
+      socket.emit('error', { message: 'Non authentifié' });
       return;
     }
 
     if (!checkRateLimit(socket.id)) {
-      socket.emit('error', { message: '⚠️ Trop de requêtes' });
+      socket.emit('error', { message: 'Trop de requêtes' });
       return;
     }
 
@@ -571,7 +571,7 @@ io.on('connection', (socket) => {
 
     // Vérifier que l'item existe dans le CRDT
     if (!roomData.crdtSet.exists(id)) {
-      socket.emit('error', { message: '❌ Item introuvable' });
+      socket.emit('error', { message: 'Item introuvable' });
       return;
     }
 
@@ -582,13 +582,13 @@ io.on('connection', (socket) => {
       [sanitized, lwwTimestamp, lwwSite, id, user.room, lwwTimestamp],
       function(err) {
         if (err) {
-          console.error('❌ Erreur update item:', err);
+          console.error('Erreur update item:', err);
           return;
         }
 
         if (this.changes === 0) {
           // Conflit CRDT: timestamp plus ancien, ignorer
-          console.log(`⚠️ Conflit CRDT ignoré: ${id}`);
+          console.log(`Conflit CRDT ignoré: ${id}`);
           return;
         }
 
@@ -615,12 +615,12 @@ io.on('connection', (socket) => {
     const user = users.get(socket.id);
 
     if (!user || !user.authenticated) {
-      socket.emit('error', { message: '❌ Non authentifié' });
+      socket.emit('error', { message: 'Non authentifié' });
       return;
     }
 
     if (!checkRateLimit(socket.id)) {
-      socket.emit('error', { message: '⚠️ Trop de requêtes' });
+      socket.emit('error', { message: 'Trop de requêtes' });
       return;
     }
 
@@ -640,7 +640,7 @@ io.on('connection', (socket) => {
       [lwwTimestamp, lwwSite, id, user.room],
       (err) => {
         if (err) {
-          console.error('❌ Erreur delete item:', err);
+          console.error('Erreur delete item:', err);
           return;
         }
 
@@ -669,7 +669,7 @@ io.on('connection', (socket) => {
     const user = users.get(socket.id);
 
     if (user) {
-      console.log(`👋 ${user.pseudo} s'est déconnecté (mais peut se reconnecter)`);
+      console.log(`${user.pseudo} s'est déconnecté (mais peut se reconnecter)`);
       removeUserFromRoom(socket.id);
 
       const roomData = rooms.get(user.room);
@@ -687,7 +687,7 @@ io.on('connection', (socket) => {
       eventsCounter++;
     }
 
-    console.log(`🔌 Déconnexion: ${socket.id}`);
+    console.log(`Déconnexion: ${socket.id}`);
   });
 
   // Nouvelle route : Déconnexion manuelle (logout)
@@ -695,7 +695,7 @@ io.on('connection', (socket) => {
     const user = users.get(socket.id);
 
     if (user) {
-      console.log(`🚪 ${user.pseudo} se déconnecte volontairement`);
+      console.log(` ${user.pseudo} se déconnecte volontairement`);
 
       // Supprimer la session persistante pour un vrai logout
       db.run('DELETE FROM user_sessions WHERE session_token = ?', [user.sessionToken]);
@@ -709,14 +709,14 @@ io.on('connection', (socket) => {
 // ========== DÉMARRAGE DU SERVEUR ==========
 server.listen(PORT, () => {
   console.log('\n╔═══════════════════════════════════════╗');
-  console.log(`║  🚀 CollabBoard serveur démarré       ║`);
-  console.log(`║  📡 Port: ${PORT}                         ║`);
-  console.log(`║  🌐 URL: http://localhost:${PORT}        ║`);
-  console.log(`║  📊 Status: http://localhost:${PORT}/status ║`);
-  console.log(`║  📜 Logs: http://localhost:${PORT}/logs   ║`);
+  console.log(`║  CollabBoard serveur démarré       ║`);
+  console.log(`║  Port: ${PORT}                         ║`);
+  console.log(`║  URL: http://localhost:${PORT}        ║`);
+  console.log(`║  Status: http://localhost:${PORT}/status ║`);
+  console.log(`║  Logs: http://localhost:${PORT}/logs   ║`);
   console.log('╚═══════════════════════════════════════╝\n');
-  console.log('🔐 Tokens valides:', Object.keys(VALID_TOKENS).join(', '));
-  console.log('🛡️ Règles de sécurité:');
+  console.log('Tokens valides:', Object.keys(VALID_TOKENS).join(', '));
+  console.log('Règles de sécurité:');
   console.log(`   - Max items/user: ${SECURITY_RULES.MAX_ITEMS_PER_USER}`);
   console.log(`   - Max item length: ${SECURITY_RULES.MAX_ITEM_LENGTH} chars`);
   console.log(`   - Rate limit: ${SECURITY_RULES.RATE_LIMIT_MAX_ACTIONS} actions/${SECURITY_RULES.RATE_LIMIT_WINDOW}ms`);
@@ -725,11 +725,11 @@ server.listen(PORT, () => {
 
 // Graceful shutdown
 process.on('SIGINT', () => {
-  console.log('\n👋 Arrêt du serveur...');
+  console.log('\nArrêt du serveur...');
   db.close(() => {
-    console.log('✅ SQLite fermé');
+    console.log('SQLite fermé');
     server.close(() => {
-      console.log('✅ Serveur HTTP fermé');
+      console.log('Serveur HTTP fermé');
       process.exit(0);
     });
   });
